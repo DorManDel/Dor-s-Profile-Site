@@ -528,6 +528,7 @@ body.dialog-open .masthead{pointer-events:none!important}
 <label class="check-label"><span class="pref-label-decor"><svg aria-hidden="true" class="setting-field-icon" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-7"></path><circle cx="12" cy="17" r="1"></circle></svg></span><input id="motion-toggle" type="checkbox"/> Calm Mode <small>Reduce motion and simplify animated backgrounds</small></label>
 <label class="check-label"><span class="preference-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5 5M10.5 7.5v6m-3-3h6"/></svg></span><input id="a11y-magnifier" type="checkbox"/> Reading magnifier <small>Desktop: hover over text. Phone: touch or drag over text; an enlarged panel appears above your finger. Browser pinch zoom remains available.</small></label><p class="setting-helper">These controls affect the current browser, not the published default. Keyboard and screen-reader support remain available without opening this panel.</p></details><div class="wp3-search-bar developer-only" id="wp3-search-wrap" hidden=""><label for="wp3-search">Search Developer Settings</label><input id="wp3-search" type="search" placeholder="Search: ripple, sound, FPS, portrait…" autocomplete="off"/><small id="wp3-search-status" aria-live="polite">Search by effect, control, or keyword</small></div><details class="settings-group developer-only" hidden=""><summary>Preferences · Navigation</summary><label class="check-label"><span class="preference-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8a8 8 0 1 1-1 9M6 3v5h5"/><path d="M13 8v5l4 2"/></svg></span><input checked="" id="remember-position" type="checkbox"/> Remember where I left off</label><p class="setting-helper">Local navigation settings affect this browser. They do not change site content.</p></details>
 <details class="settings-group developer-only" hidden=""><summary>Extras · Easter eggs</summary><label class="check-label"><span class="preference-icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 3c6 4 8 9 8 13a8 8 0 0 1-16 0c0-4 2-9 8-13Z"/><path d="m13 8 1.1 3.1L17 12l-2.9 1-1.1 3-1.1-3L9 12l2.9-.9Z"/></svg></span><input id="easter-egg-toggle" type="checkbox"/> Easter egg space <small>Off by default · Stage 2 placeholder</small></label></details>
+<details class="settings-group developer-only" hidden="" id="dev-project-draft-preview"><summary>Things I've Built · Display</summary><label class="check-label"><input id="preview-draft-projects" type="checkbox"/> Preview unpublished projects</label><label class="check-label"><input id="preview-hide-view-switch" type="checkbox"/> Hide Simple / Extended switch</label><p class="setting-helper">Local preview only. Applying reloads the page; export session-only media first. Hidden projects are not private on a static website.</p></details>
 <details class="settings-group developer-only" hidden="" id="dev-projects-media"><summary>Projects · Media Manager</summary>
 <p class="setting-helper">Edit gallery order, captions and visibility. Added files preview in this session and must be exported before leaving. Removed items remain recoverable here until the page reloads.</p>
 <label for="media-project">Project <select id="media-project"></select></label>
@@ -982,6 +983,11 @@ function syncDeveloperView(){
  toggle.setAttribute('aria-label',devUnlocked?'Accessibility & Developer Tools, tap five times quickly to unlock if needed':'Accessibility preferences');
 }
 syncDeveloperView();
+const draftPreviewInput=$('#preview-draft-projects'),hideViewSwitchInput=$('#preview-hide-view-switch');
+try{draftPreviewInput.checked=devUnlocked&&localStorage.getItem('dor.portfolio.preview-drafts.v1')==='1';hideViewSwitchInput.checked=localStorage.getItem('dor.portfolio.hide-project-view-switch.v1')==='1';}catch{}
+function applyDraftPreference(input,key){if(!devUnlocked)return;if(!confirm('Apply and reload? Export session-only media first.')){input.checked=!input.checked;return;}try{localStorage.setItem(key,input.checked?'1':'0');location.reload();}catch{input.checked=!input.checked;$('#settings-status').textContent='Could not save setting.';}}
+draftPreviewInput.addEventListener('change',()=>applyDraftPreference(draftPreviewInput,'dor.portfolio.preview-drafts.v1'));
+hideViewSwitchInput.addEventListener('change',()=>applyDraftPreference(hideViewSwitchInput,'dor.portfolio.hide-project-view-switch.v1'));
 let recentTaps=[];
 function touchSettingsButton(){
  const now=performance.now();recentTaps=recentTaps.filter(t=>now-t<2200);recentTaps.push(now);
@@ -995,8 +1001,10 @@ function touchSettingsButton(){
  if(!devUnlocked&&recentTaps.length===1)toggle.title='Accessibility · tap 5 times quickly for developer tools';
 }
 $('#hide-dev-settings').addEventListener('click',()=>{
- devUnlocked=false;recentTaps=[];try{localStorage.removeItem(devKey)}catch{};
- syncDeveloperView();panel.scrollTo({top:0,behavior:'smooth'});
+ const hadDrafts=draftPreviewInput.checked;
+ if(hadDrafts&&!confirm('Hide developer tools and reload to remove drafts? Export session-only media first.'))return;
+ devUnlocked=false;recentTaps=[];try{localStorage.removeItem(devKey);localStorage.removeItem('dor.portfolio.preview-drafts.v1')}catch{};
+ syncDeveloperView();if(hadDrafts){location.reload();return;}panel.scrollTo({top:0,behavior:'smooth'});
  $('#settings-status').textContent='Developer settings hidden on this device.';
 });
 function settings(open,{restoreFocus=true}={}){if(!open){panel.classList.remove('preview-focused');panel.querySelectorAll('.setting-focused').forEach(el=>el.classList.remove('setting-focused'));}panel.hidden=!open;sbg.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)$('#settings-close').focus({preventScroll:true});else if(restoreFocus)toggle.focus({preventScroll:true});}
@@ -1241,6 +1249,9 @@ const projectDLS4=window.WORK_PROJECTS.find(p=>p.id==='dls');if(projectDLS4)proj
 
 /** Approved Things I've Built / engine. Retains mechanics; scopes DOM lookups to this component. */
 function initEngine(document){
+let previewDrafts=false,hideViewSwitch=false;try{previewDrafts=localStorage.getItem('dor.portfolio.developer-unlocked.v1')==='1'&&localStorage.getItem('dor.portfolio.preview-drafts.v1')==='1';hideViewSwitch=localStorage.getItem('dor.portfolio.hide-project-view-switch.v1')==='1'}catch{}
+const draftProjects=[{"id":"binbol","name":"Binbol","short":"From Binary to Symbol","kind":"RESEARCH / DATA","status":"DRAFT · RESEARCH PROTOTYPE","color":"#102e25","haze":"rgba(76,169,125,.25)","description":"A research studio exploring reversible binary identifiers, semantic dictionaries and visual symbols.","tags":["Binary","Bitfields","Glyphs"],"links":[["GitHub","https://github.com/DorManDel/Binbol"]],"note":"Research prototype. Encoding is not encryption; compression benefits depend on the workload."},{"id":"photo3d","name":"Photo3D Engine","short":"From image to avatar","kind":"RESEARCH / COMPUTER VISION","status":"DRAFT · PROTOTYPE","color":"#25243b","haze":"rgba(157,144,210,.24)","description":"A local-first face mapping lab with MediaPipe landmarks, original-image UV texturing and face-only GLB export.","tags":["MediaPipe","Three.js","Computer Vision"],"links":[["GitHub","https://github.com/DorManDel/Photo3D-Engine"],["Live beta","https://dormandel.github.io/Photo3D-Engine/"]],"note":"Full head reconstruction, facial rigging, live avatar control and FBX export remain research goals."},{"id":"ascean","name":"ASCean","short":"A living digital ocean","kind":"SIMULATION / RESEARCH","status":"DRAFT · IN DEVELOPMENT","color":"#103044","haze":"rgba(66,163,190,.23)","description":"A developing ocean simulation exploring fish anatomy, movement, behavior and environmental mechanics, supported by an independent research companion.","tags":["Simulation","Anatomy","ECS","Physics"],"links":[["GitHub","https://github.com/DorManDel/ASCean"]],"note":"Ocean simulator, mechanics lab and Research Factory are distinct development areas. Existing ASCuarium is unchanged."}];
+if(previewDrafts)for(const p of draftProjects){if(!window.WORK_PROJECTS.some(x=>x.id===p.id))window.WORK_PROJECTS.push({...p,simple:false,logo:'',photos:[],__draft:true});}
 /* Cover Flow Engine / isolated mechanics demo.
  * Units: position = albums; velocity = albums per second.
  * No external dependencies, no simulated screenshots, no page transitions.
@@ -1256,6 +1267,7 @@ function initEngine(document){
     {id:'dvd',name:'DVD Logo Bounce',short:'Playful web animation',kind:'WEB / EXPERIMENT',color:'#0a1c3c',haze:'rgba(45,152,238,.31)',src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTYwIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE2MCIgcng9IjI4IiBmaWxsPSIjMDYwOTEyIi8+PGVsbGlwc2UgY3g9IjE1MCIgY3k9IjEyNiIgcng9IjExOCIgcnk9IjIzIiBmaWxsPSJub25lIiBzdHJva2U9IiMzOGJkZjgiIHN0cm9rZS13aWR0aD0iMTIiIG9wYWNpdHk9Ii45NSIvPjx0ZXh0IHg9IjE1MCIgeT0iOTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCBCbGFjayxJbXBhY3Qsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI3MiIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzM4YmRmOCIgbGV0dGVyLXNwYWNpbmc9Ii01Ij5EVkQ8L3RleHQ+PHRleHQgeD0iMTUwIiB5PSIxNDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjMzhiZGY4IiBsZXR0ZXItc3BhY2luZz0iOSIgb3BhY2l0eT0iLjgyIj5WSURFTzwvdGV4dD48L3N2Zz4='},
     {id:'warframe',name:'Warframe Ultimate Companion',short:'Private work in progress',kind:'APP / IN PROGRESS',color:'#252c53',haze:'rgba(160,176,238,.28)',src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjkwIiB2aWV3Qm94PSIwIDAgNDgwIDI5MCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIyOTAiIGZpbGw9IiMxMzFhMzciLz48Y2lyY2xlIGN4PSIyMzgiIGN5PSIxNDAiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3NzdhYmIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjIzOCIgY3k9IjE0MCIgcj0iNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYyNjVhMSIgc3Ryb2tlLWRhc2hhcnJheT0iNSA5Ii8+PHBhdGggZD0iTTI0MCA2NEwyNzYgMTExTDI2MCAxNjRMMjM5IDE4OEwyMDYgMTYyTDE5MCAxMTNaIiBmaWxsPSIjNmQ4MGJhIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGQ9Ik0yNDAgODRMMjU2IDEyOEwyMzkgMTU1TDIxOSAxMjhaIiBmaWxsPSIjYzFjYmViIi8+PHRleHQgeD0iMTI1IiB5PSIyNjkiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiIGZpbGw9IiNiNmJhZGIiPkNPTVBBTklPTiAvIFdPUksgSU4gUFJPR1JFU1M8L3RleHQ+PC9zdmc+'}
   ];
+  if(previewDrafts)for(const p of draftProjects){if(!PROJECTS.some(x=>x.id===p.id))PROJECTS.push({id:p.id,name:p.name,short:p.short,kind:p.kind,color:p.color,haze:p.haze,src:'',__draft:true});}
   const $ = (id) => document.getElementById(id);
   const elements = {
     viewport: $('flow'), stage: $('stage'), count: $('count'), title: $('title'), subtitle: $('subtitle'), pager: $('pager'), prev: $('prev'), next: $('next'),
@@ -1267,7 +1279,7 @@ function initEngine(document){
   document.body.classList.toggle('reduced', elements.reduce.checked);
   for(const p of PROJECTS){const source=window.WORK_PROJECTS?.find(item=>item.id===p.id);if(source && (p.id==='pokedor'||p.id==='aquarium'))p.src=source.logo;}
   const state = {
-    mode:'simple', list: PROJECTS.filter(project => ['ecg','dls','wslx','pokedor'].includes(project.id)),
+    mode:'extended', list: PROJECTS,
     position:0, velocity:0, target:0, motion:'idle', lastInputTime:0, frameId:0, lastFrameTime:0,
     activeIndex:0, pointer:null, locked:false, ignoreClickUntil:0, inertia:window.PORTFOLIO_WORK_MOTION?.inertia??54, tilt:window.PORTFOLIO_WORK_MOTION?.tilt??58, spacing:window.PORTFOLIO_WORK_MOTION?.spacing??100, reduced:reduceMedia.matches
   };
@@ -1292,14 +1304,14 @@ function initEngine(document){
       btn.setAttribute('aria-label',`${p.name}, ${p.kind}`);
       const record = document.createElement('span'); record.className = 'record';
       record.style.setProperty('--base',p.color); record.style.setProperty('--haze',p.haze);
+      if(p.__draft&&!p.src){const name=document.createElement('span');name.className='draft-album-title';name.textContent=p.name;record.appendChild(name);}else{
       const img = document.createElement('img'); img.src = p.src; img.alt = ''; img.draggable = false;
       if (p.id === 'pokedor') img.className = 'pokedor';
       if (p.id === 'dvd') img.className = 'dvd';
-      record.appendChild(img);
+      record.appendChild(img);}
       const label = document.createElement('span');label.className='record-label';label.textContent=p.kind;record.appendChild(label);
       const reflection = document.createElement('span');reflection.className='album-reflection';
-      const reflectiveImg = document.createElement('img'); reflectiveImg.src=p.src;reflectiveImg.alt='';reflectiveImg.draggable=false;
-      reflection.appendChild(reflectiveImg);
+      if(p.src){const reflectiveImg = document.createElement('img'); reflectiveImg.src=p.src;reflectiveImg.alt='';reflectiveImg.draggable=false;reflection.appendChild(reflectiveImg);}
       btn.append(record,reflection);
       btn.addEventListener('click',() => {
         if (performance.now() < state.ignoreClickUntil || state.locked) return;
@@ -1560,7 +1572,9 @@ state.position += state.velocity*dt;
     spinTo
   });
   geometryCache=null;
-  const savedWork=window.PortfolioSession?.get()?.work;createCards();if(savedWork)restoreSession(savedWork);
+  const savedWork=window.PortfolioSession?.get()?.work;
+  document.querySelectorAll('.mode').forEach(btn=>{const enabled=btn.dataset.mode===state.mode;btn.classList.toggle('active',enabled);btn.setAttribute('aria-pressed',String(enabled));const span=btn.querySelector('span');if(span)span.textContent=String(btn.dataset.mode==='simple'?4:PROJECTS.length).padStart(2,'0');});
+  createCards();if(savedWork)restoreSession(previewDrafts||hideViewSwitch?{...savedWork,mode:'extended'}:savedWork);if(hideViewSwitch){const group=document.querySelector('.segmented[aria-label="Number of projects"]');if(group)group.style.display='none';}
   // Tiny observable seam for integration tests and future host site (no globals required).
   window.addEventListener('pagehide',stopAnimation);
 })();
@@ -1771,13 +1785,13 @@ function initStory(document){
   window.addEventListener('resize',sizeECGFrame,{passive:true});
   function showMedia(index){
     if(!current)return;
-    const visibleMedia=(current.photos||[]).filter(p=>!p.__disabled&&!p.__removed);const media=visibleMedia.length?visibleMedia:[{src:current.logo||'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjkwIiB2aWV3Qm94PSIwIDAgNDgwIDI5MCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIyOTAiIGZpbGw9IiMxMzFhMzciLz48Y2lyY2xlIGN4PSIyMzgiIGN5PSIxNDAiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3NzdhYmIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjIzOCIgY3k9IjE0MCIgcj0iNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYyNjVhMSIgc3Ryb2tlLWRhc2hhcnJheT0iNSA5Ii8+PHBhdGggZD0iTTI0MCA2NEwyNzYgMTExTDI2MCAxNjRMMjM5IDE4OEwyMDYgMTYyTDE5MCAxMTNaIiBmaWxsPSIjNmQ4MGJhIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGQ9Ik0yNDAgODRMMjU2IDEyOEwyMzkgMTU1TDIxOSAxMjhaIiBmaWxsPSIjYzFjYmViIi8+PHRleHQgeD0iMTI1IiB5PSIyNjkiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiIGZpbGw9IiNiNmJhZGIiPkNPTVBBTklPTiAvIFdPUksgSU4gUFJPR1JFU1M8L3RleHQ+PC9zdmc+',caption:'Project cover — screenshots coming later'}];
+    const visibleMedia=(current.photos||[]).filter(p=>!p.__disabled&&!p.__removed);const media=visibleMedia.length?visibleMedia:current.__draft?[null]:[{src:current.logo||'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjkwIiB2aWV3Qm94PSIwIDAgNDgwIDI5MCI+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIyOTAiIGZpbGw9IiMxMzFhMzciLz48Y2lyY2xlIGN4PSIyMzgiIGN5PSIxNDAiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3NzdhYmIiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjIzOCIgY3k9IjE0MCIgcj0iNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYyNjVhMSIgc3Ryb2tlLWRhc2hhcnJheT0iNSA5Ii8+PHBhdGggZD0iTTI0MCA2NEwyNzYgMTExTDI2MCAxNjRMMjM5IDE4OEwyMDYgMTYyTDE5MCAxMTNaIiBmaWxsPSIjNmQ4MGJhIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGQ9Ik0yNDAgODRMMjU2IDEyOEwyMzkgMTU1TDIxOSAxMjhaIiBmaWxsPSIjYzFjYmViIi8+PHRleHQgeD0iMTI1IiB5PSIyNjkiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiIGZpbGw9IiNiNmJhZGIiPkNPTVBBTklPTiAvIFdPUksgSU4gUFJPR1JFU1M8L3RleHQ+PC9zdmc+',caption:'Project cover — screenshots coming later'}];
     mediaIndex=(index%media.length+media.length)%media.length;
     // Replacing the iframe actually unloads it: no hidden off-screen running app.
     addPhoto(media[mediaIndex]);
     setText('galleryIndex',`${String(mediaIndex+1).padStart(2,'0')} / ${String(media.length).padStart(2,'0')}`);
     const offline=location.protocol==='file:' || location.protocol==='about:';
-    setText('galleryCaption',media[mediaIndex].caption||'Project preview');
+    setText('galleryCaption',media[mediaIndex]?.caption||(current.__draft?'Original screenshots pending':'Project preview'));
     byId('galleryDots').replaceChildren();
     media.forEach((_,i)=>{const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',`View media ${i+1}`);dot.className=i===mediaIndex?'active':'';dot.addEventListener('click',()=>showMedia(i));byId('galleryDots').appendChild(dot);});
     byId('galleryPrev').disabled=media.length<2&&current.id!=='aquarium';byId('galleryNext').disabled=media.length<2&&current.id!=='aquarium';
@@ -2313,6 +2327,7 @@ function mountSelectedWork(host) {
   const root=host.shadowRoot; const doc=scopedDocument(root);
   window.PortfolioProjectViewer=initViewer(doc,[],x=>x);
  initProjects(doc); initEngine(doc); initStory(doc); initSkins(doc); initDev(doc); initSurprise(doc);
+ const previewStyle=window.document.createElement('style');previewStyle.textContent=`.draft-album-title{position:absolute;inset:12% 8%;display:grid;place-items:center;text-align:center;color:#e1ebef;font:600 1.05rem/1.2 system-ui,sans-serif;letter-spacing:.02em}.story-panel[data-skin="binbol"]{background:linear-gradient(150deg,#15392e,#0b201b 62%,#091b18);border-color:#79b59a45}.story-panel[data-skin="photo3d"]{background:linear-gradient(150deg,#2a2840,#161e2c 62%,#131b28);border-color:#b5a7e145}.story-panel[data-skin="ascean"]{background:linear-gradient(150deg,#14384a,#0b2332 62%,#091b29);border-color:#7bb9d145}`;root.appendChild(previewStyle);
   const observer=new MutationObserver(()=>{
     host.classList.toggle('story-open',document.body.classList.contains('story-open'));
     host.classList.toggle('reduced',document.body.classList.contains('reduced'));
