@@ -1,0 +1,5 @@
+# R0.6 – album cover review
+
+Owner requested approved BinBol album (option A, original wordmark and actual glyph rain), distinct small album covers for all 14 cards, then approval before publishing. The approved R0.5 preview adapter was recovered from the owner's saved comparison, including cadence, palette, glyph alphabet and lifecycle. Resolved SVG paint values for standalone display without changing shapes; source SVGs untouched. 13 proposed original typographic cover designs use public gallery screenshots where available, no invented product logos. All 20 large gallery images and current descriptions unchanged. Album artwork is passed to CoverFlow, reflection, and flip ghost, while project gallery remains separate. Existing developer draft gate preserved. Browser runtime acceptance pending.
+
+Open review/cards.html to compare covers and project descriptions. Original index.html retains Settings > five rapid taps > Things I've Built · Display > Preview unpublished projects. Develop has dormandel.com CNAME; do not merge until review and staging target confirmed.

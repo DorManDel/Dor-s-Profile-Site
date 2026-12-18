@@ -1,5 +1,2 @@
-/* MyPortfolio published settings. Edit/commit this file on GitHub Mobile or web.
- * Syntax: window.PORTFOLIO_PUBLISHED_CONFIG={version:1,settings:{},media:{}};
- * Only owner commits affect the public website. DO NOT put secrets in this file.
- */
-window.PORTFOLIO_PUBLISHED_CONFIG={version:1,settings:{},media:{}};
+/* Dor Baseline 01. Isolated review only. Local preferences still override published defaults. */
+window.PORTFOLIO_PUBLISHED_CONFIG={"version":1,"settings":{"version":1,"glass":55,"blur":9,"backgroundBlur":11,"portraitY":30,"portraitX":50,"portraitZoom":100,"fish":true,"reducedMotion":false,"simpleMode":false,"backgroundPaused":false,"backgroundOverlay":"none","backgroundColor":"#ffffff","backgroundOverlayOpacity":100,"albumInertia":54,"albumTilt":58,"albumSpacing":100,"scrollLanding":36,"navLanding":0},"media":{}};
