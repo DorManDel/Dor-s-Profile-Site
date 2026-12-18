@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="tile" x2="1" y2="1"><stop stop-color="#137f9c"/><stop offset="1" stop-color="#07324d"/></linearGradient><radialGradient id="light" cx=".32" cy=".18" r=".8"><stop stop-color="#137f9c" stop-opacity=".95"/><stop offset="1" stop-color="#07324d" stop-opacity="0"/></radialGradient><linearGradient id="rim" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="13"/></filter></defs><rect width="512" height="512" rx="24" fill="url(#tile)"/><rect width="512" height="512" rx="24" fill="url(#light)"/><rect x="12" y="12" width="488" height="488" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/><rect x="34" y="33" width="444" height="403" rx="34" fill="#060910" fill-opacity=".20" stroke="#fff" stroke-opacity=".16" stroke-width="2"/><g fill="none" stroke="#9ce7e5" stroke-opacity=".25" stroke-width="3"><path d="M36 75Q120 51 205 75T380 75T476 75" opacity="0.35"/><path d="M36 125Q120 101 205 125T380 125T476 125" opacity="0.42"/><path d="M36 175Q120 151 205 175T380 175T476 175" opacity="0.49"/><path d="M36 225Q120 201 205 225T380 225T476 225" opacity="0.56"/><path d="M36 275Q120 251 205 275T380 275T476 275" opacity="0.63"/><path d="M36 325Q120 301 205 325T380 325T476 325" opacity="0.7"/><path d="M36 375Q120 351 205 375T380 375T476 375" opacity="0.77"/><path d="M36 425Q120 401 205 425T380 425T476 425" opacity="0.8400000000000001"/><path d="M192 130Q220 255 138 399M305 131Q340 255 232 405" stroke="#e6fffa" stroke-width="8" opacity=".5"/></g><g transform="translate(251 238) rotate(-18) scale(.31) translate(-400 -604)">
+<defs>
+ <clipPath id="deckClip"><path d="M400 145 C430 162 479 213 505 268 Q525 309 526 357 L526 877 Q529 984 476 1031 Q446 1057 400 1060 Q354 1057 324 1031 Q271 984 274 877 L274 357 Q275 309 295 268 C321 213 370 162 400 145 Z"/></clipPath>
+</defs>
+<!-- Hull silhouette with golden wooden rail -->
+<path d="M400 110 C430 120 489 188 525 243 Q558 293 558 359 L558 886 Q559 985 511 1058 Q467 1111 400 1111 Q333 1111 289 1058 Q241 985 242 886 L242 359 Q242 293 275 243 C311 188 370 120 400 110 Z" fill="#FFBA55"/>
+<path d="M400 145 C430 162 479 213 505 268 Q525 309 526 357 L526 877 Q529 984 476 1031 Q446 1057 400 1060 Q354 1057 324 1031 Q271 984 274 877 L274 357 Q275 309 295 268 C321 213 370 162 400 145 Z" fill="#D9834B" stroke="#733C3B" stroke-width="17" stroke-linejoin="round"/>
+<g clip-path="url(#deckClip)" fill="none" stroke="#B86441" stroke-width="9" opacity="0.75">
+ <path d="M326 142 V1080 M368 140 V1080 M432 140 V1080 M474 142 V1080"/>
+ <path d="M270 370 H530 M270 518 H530 M270 635 H530 M270 772 H530 M270 895 H530 M270 1010 H530" stroke-width="7"/>
+</g>
+<!-- Stern bench, minimal straight bars -->
+<path d="M284 905 H516 V922 H284Z" fill="#EBA05B"/>
+<path d="M314 999 Q400 1028 486 999" fill="none" stroke="#A3563D" stroke-width="11" opacity=".8"/>
+<!-- Simple bow cap -->
+<path d="M385 112 Q385 99 396 98 H404 Q415 99 415 112 L424 167 Q424 179 410 183 H390 Q376 179 376 167 Z" fill="#FFBD62"/>
+
+<!-- Front (bow) sail, includes its own yard; swappable as one part -->
+<path d="M188 459 C252 377 308 352 400 352 C492 352 548 377 612 459 Z" fill="#382B2D"/>
+<path d="M209 451 Q400 364 591 451" stroke="#493638" stroke-width="8" fill="none"/>
+<path d="M179 462 H621" stroke="#783F40" stroke-width="19" stroke-linecap="round"/>
+<rect x="168" y="447" width="23" height="31" rx="10" fill="#FFB956"/>
+<rect x="609" y="447" width="23" height="31" rx="10" fill="#FFB956"/>
+<circle cx="400" cy="462" r="28" fill="#FFB95A"/>
+<circle cx="400" cy="462" r="9" fill="#FFF4DA"/>
+
+<!-- Rear sail, includes its own yard; swappable as one part -->
+<path d="M155 737 C219 640 308 615 400 615 C492 615 581 640 645 737 Z" fill="#382B2D"/>
+<path d="M176 729 Q400 627 624 729" stroke="#493638" stroke-width="8" fill="none"/>
+<path d="M146 740 H654" stroke="#783F40" stroke-width="19" stroke-linecap="round"/>
+<rect x="135" y="725" width="23" height="31" rx="10" fill="#FFB956"/>
+<rect x="642" y="725" width="23" height="31" rx="10" fill="#FFB956"/>
+<circle cx="400" cy="740" r="28" fill="#FFB95A"/>
+<circle cx="400" cy="740" r="9" fill="#FFF4DA"/>
+</g><path d="M58 453H454" stroke="#fff" stroke-opacity=".12"/></svg>

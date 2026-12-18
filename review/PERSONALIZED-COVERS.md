@@ -1,0 +1,3 @@
+# Personalized album review R0.6
+
+Draft only. BinBol favicon and glyph rain unchanged. All 14 covers have category labels. Original assets: DRMS source 8 bars; Randor favicon without outer square; All Aboard hull and both sails from DorManDel/AllAboard main 5c96b20715; Agent Avenue logo retained. Other designs are original SVG concepts pending Dor approval. ASCean fish is new artwork. Photo3D actual live input capture; activeTexture error blocked output. Ivri++ three examples compiled C++17; basics and grades ran; source/stdout panel is not an IDE screenshot. PCM public-safe demo, DRMS live screenshot, Agent Avenue Unity screenshots and real Randor camera footage pending. No merge or production publish.
